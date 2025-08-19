@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-br">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abrir SuperApp VR</title>
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+  // Lojas oficiais
+  var PLAY = "https://play.google.com/store/apps/details?id=ws.hanzo.Vrrh";     // SuperApp VR (Android)
+  var APPSTORE = "https://apps.apple.com/br/app/superapp-vr/id667577139";       // SuperApp VR (iOS)
+
+  // Se a VR te fornecer um scheme iOS (ex.: "superappvr://open"), coloque aqui:
+  var IOS_SCHEME = ""; // ex.: "superappvr://open"
+
+  // Detecta se a página foi para background (sinal de que o app abriu)
+  var wentBackground = false;
+  var markHidden = function(){ wentBackground = true; };
+  document.addEventListener("visibilitychange", function(){ if (document.hidden) markHidden(); });
+  window.addEventListener("pagehide", markHidden);
+
+  function fallback(url){
+    if (!wentBackground) window.location.href = url;
+  }
+
+  if (isAndroid) {
+    // 1) Tenta abrir o app pelo intent://
+    var intent = "intent://#Intent;package=ws.hanzo.Vrrh;S.browser_fallback_url=" +
+                 encodeURIComponent(PLAY) + ";end";
+    // Alguns WebViews respondem melhor a href do que replace
+    window.location.href = intent;
+
+    // 2) Se não abriu (não foi p/ background), manda para a Play Store
+    setTimeout(function(){ fallback(PLAY); }, 1200);
+  } else if (isIOS) {
+    if (IOS_SCHEME) {
+      // Tenta abrir pelo scheme; se não abrir, cai na App Store
+      var iframe = document.createElement("iframe");
+      iframe.style.display = "none";
+      iframe.src = IOS_SCHEME;
+      document.body.appendChild(iframe);
+      setTimeout(function(){ fallback(APPSTORE); }, 1200);
+    } else {
+      // Sem deep link oficial no iOS → App Store
+      window.location.replace(APPSTORE);
+    }
+  } else {
+    // Desktop/Outros: manda para uma loja (Android por padrão)
+    window.location.replace(PLAY);
+  }
+})();
+</script>
+<body>Redirecionando…</body>
+</html>
